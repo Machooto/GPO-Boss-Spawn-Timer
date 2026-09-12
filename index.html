@@ -173,6 +173,32 @@
         flex: 1;
       }
 
+      h1 {
+        font-size: 1.6em;
+      }
+
+      .merchant-icon {
+        width: 90px;
+        height: 90px;
+      }
+
+      .section-divider {
+        font-size: 0.75em;
+      }
+
+      .section-divider::before,
+      .section-divider::after {
+        max-width: 60px;
+      }
+
+      .age-inputs {
+        gap: 8px;
+      }
+
+      .controls input[type="number"] {
+        width: 48px;
+      }
+
       .modal {
   display: none;
   position: fixed;
@@ -277,6 +303,133 @@
   color: #ffc764;
   font-weight: bold;
 }
+
+#merchantScheduleModal .modal-content {
+  border-color: #4fc3d9;
+}
+
+#merchantScheduleModal .modal-content h2 {
+  color: #4fc3d9;
+}
+
+#merchantScheduleModal .close-button {
+  color: #4fc3d9;
+}
+
+    .merchant-controls {
+      margin-top: 12px;
+    }
+
+    .merchant-note {
+      font-size: 0.85em;
+      color: #9e9e9e;
+      margin-top: 8px;
+    }
+
+    .current-spawn {
+      color: #4fc3d9;
+      font-weight: bold;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #4fc3d9;
+      font-size: 0.9em;
+      letter-spacing: 2px;
+      margin: 10px 0 20px;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      max-width: 120px;
+      height: 1px;
+      background-color: #333;
+    }
+
+    .merchant-box {
+      border-color: #2d6b7a;
+    }
+
+    .merchant-box h1 {
+      color: #4fc3d9;
+    }
+
+    .merchant-box .countdown {
+      color: #4fc3d9;
+    }
+
+    .merchant-icon {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .age-inputs {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .age-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .age-field label {
+      font-size: 0.8em;
+      color: #9e9e9e;
+    }
+
+    #setAgeBtn, #merchantTestSoundBtn, #merchantNotificationBtn, #openMerchantScheduleBtn {
+      padding: 8px 16px;
+      background-color: transparent;
+      border: 2px solid #4fc3d9;
+      border-radius: 6px;
+      color: #4fc3d9;
+      cursor: pointer;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      font-family: 'Finger Paint', cursive;
+    }
+
+    #setAgeBtn:hover, #merchantTestSoundBtn:hover, #merchantNotificationBtn:hover, #openMerchantScheduleBtn:hover {
+      background-color: rgba(79, 195, 217, 0.1);
+    }
+
+    #merchantNotificationBtn.enabled {
+      background-color: #4fc3d9;
+      color: #000;
+    }
+
+    #merchantNotificationBtn.disabled {
+      background-color: #444;
+      color: #ccc;
+      border-color: #444;
+    }
+
+    #merchantSoundToggle {
+      accent-color: #4fc3d9;
+    }
+
+    .controls input[type="number"] {
+      width: 55px;
+      background-color: #000;
+      color: #fff;
+      border: 1px solid #4fc3d9;
+      border-radius: 4px;
+      padding: 6px 4px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -294,9 +447,50 @@
       </div>
     </div>
     <div id="bossDetailsContainer"></div>
+
+    <div class="section-divider"><span>NPC Tracker</span></div>
+
+    <div class="content-box merchant-box">
+      <h1>Traveling Merchant</h1>
+      <img class="merchant-icon" src="images/travelingmerchant.webp" alt="Traveling Merchant">
+      <div class="bosses" id="merchantStatus">Set your server age to begin</div>
+      <div class="countdown" id="merchantCountdown">Time Until Next Event: --:--:--</div>
+
+      <div class="controls merchant-controls">
+        <div class="age-inputs">
+          <span>Server Age:</span>
+          <div class="age-field"><input type="number" id="ageHours" min="0" value="0" aria-label="Hours"><label>h</label></div>
+          <div class="age-field"><input type="number" id="ageMinutes" min="0" max="59" value="0" aria-label="Minutes"><label>m</label></div>
+          <div class="age-field"><input type="number" id="ageSeconds" min="0" max="59" value="0" aria-label="Seconds"><label>s</label></div>
+          <button id="setAgeBtn">Set Age</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label>Show next <input type="number" id="merchantCount" min="1" max="200" value="10"> spawns</label>
+      </div>
+
+      <div class="controls">
+        <label><input type="checkbox" id="merchantSoundToggle"> Sound Enabled</label>
+        <button id="merchantTestSoundBtn">Test Sound</button>
+        <button id="merchantNotificationBtn">Enable Notifications?</button>
+        <button id="openMerchantScheduleBtn">View Schedule</button>
+      </div>
+
+      <div class="merchant-note">Find the server age in the bottom-right corner of the screen or in the Servers tab. It resets whenever the server restarts, so update it here if it changes.</div>
+    </div>
   </div>
 
   <audio id="bossSound" src="abossspawned.wav"></audio>
+  <audio id="merchantSound" src="themerchantspawned.wav"></audio>
+
+  <div id="merchantScheduleModal" class="modal">
+    <div class="modal-content">
+      <span class="close-button">&times;</span>
+      <h2>Traveling Merchant Spawn Schedule</h2>
+      <ul id="merchantScheduleList"></ul>
+    </div>
+  </div>
 
   <div id="scheduleModal" class="modal">
     <div class="modal-content">
@@ -371,6 +565,228 @@
     const soundToggle = document.getElementById("soundToggle");
     let lastCheckedMinute = null;
 
+    // ---------- Traveling Merchant ----------
+    // Cycle: first spawn at server age 00:10:00, spawns for 10 minutes,
+    // then repeats every 40 minutes (10 min spawned + 30 min despawned) forever.
+    const MERCHANT_FIRST_SPAWN_SEC = 10 * 60;      // 00:10:00
+    const MERCHANT_SPAWN_DURATION_SEC = 10 * 60;   // spawn window length
+    const MERCHANT_CYCLE_SEC = 40 * 60;            // time between spawn starts
+
+    const merchantSoundToggle = document.getElementById("merchantSoundToggle");
+    const merchantCountInput = document.getElementById("merchantCount");
+    let merchantRef = null;       // { ageSec, realTime (ms) } captured when the age was set
+    let merchantWasSpawned = null; // tracks previous spawned state to detect transitions
+
+    function merchantSpawnStart(k) {
+      return MERCHANT_FIRST_SPAWN_SEC + k * MERCHANT_CYCLE_SEC;
+    }
+    function merchantSpawnEnd(k) {
+      return merchantSpawnStart(k) + MERCHANT_SPAWN_DURATION_SEC;
+    }
+
+    // Returns the cycle index (k) whose spawn window is active or was most recently reached.
+    // Returns -1 if the age is before the very first spawn (k = 0) of the server.
+    function merchantCycleIndex(ageSec) {
+      if (ageSec < MERCHANT_FIRST_SPAWN_SEC) return -1;
+      return Math.floor((ageSec - MERCHANT_FIRST_SPAWN_SEC) / MERCHANT_CYCLE_SEC);
+    }
+
+    function getMerchantStatus(ageSec) {
+      const k = merchantCycleIndex(ageSec);
+      if (k >= 0) {
+        const start = merchantSpawnStart(k);
+        const end = merchantSpawnEnd(k);
+        if (ageSec >= start && ageSec < end) {
+          return { spawned: true, k, secondsLeft: end - ageSec, eventType: "despawn" };
+        }
+      }
+      const nextK = k + 1;
+      const nextStart = merchantSpawnStart(nextK);
+      return { spawned: false, k: nextK, secondsLeft: nextStart - ageSec, eventType: "spawn" };
+    }
+
+    function getCurrentMerchantAgeSec() {
+      if (!merchantRef) return null;
+      const elapsedSec = (Date.now() - merchantRef.realTime) / 1000;
+      return merchantRef.ageSec + elapsedSec;
+    }
+
+    // Converts an absolute merchant-age (in seconds) into a real Date, based on merchantRef.
+    function merchantAgeToRealDate(targetAgeSec) {
+      const deltaSec = targetAgeSec - merchantRef.ageSec;
+      return new Date(merchantRef.realTime + deltaSec * 1000);
+    }
+
+    function formatDuration(totalSeconds) {
+      totalSeconds = Math.max(0, Math.round(totalSeconds));
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function formatClock(date) {
+      return date.toLocaleTimeString([], { hour12: false });
+    }
+
+    function saveMerchantRef() {
+      if (merchantRef) {
+        localStorage.setItem("merchantRef", JSON.stringify(merchantRef));
+      }
+    }
+
+    function loadMerchantRef() {
+      const saved = localStorage.getItem("merchantRef");
+      if (saved) {
+        try { merchantRef = JSON.parse(saved); } catch (e) { merchantRef = null; }
+      }
+    }
+
+    function setMerchantAgeFromInputs() {
+      const h = parseInt(document.getElementById("ageHours").value, 10) || 0;
+      const m = parseInt(document.getElementById("ageMinutes").value, 10) || 0;
+      const s = parseInt(document.getElementById("ageSeconds").value, 10) || 0;
+      const ageSec = h * 3600 + m * 60 + s;
+      merchantRef = { ageSec, realTime: Date.now() };
+      merchantWasSpawned = null;
+      saveMerchantRef();
+      updateMerchantUI();
+    }
+
+    function playMerchantSound() {
+      const sound = document.getElementById('merchantSound');
+      const btn = document.getElementById('merchantTestSoundBtn');
+      sound.currentTime = 0;
+      sound.play().catch((e) => console.warn("Audio autoplay blocked:", e));
+    }
+
+    function updateMerchantUI() {
+      if (!merchantRef) {
+        document.getElementById("merchantStatus").textContent = "Set your server age to begin";
+        document.getElementById("merchantCountdown").textContent = "Time Until Next Event: --:--:--";
+        return;
+      }
+
+      const ageSec = getCurrentMerchantAgeSec();
+      const status = getMerchantStatus(ageSec);
+
+      document.getElementById("merchantStatus").textContent = status.spawned
+        ? "Traveling Merchant is currently SPAWNED"
+        : "Traveling Merchant is not spawned";
+      const label = status.eventType === "despawn" ? "Time Until Despawn" : "Time Until Next Spawn";
+      document.getElementById("merchantCountdown").textContent = `${label}: ${formatDuration(status.secondsLeft)}`;
+
+      // Sound / notification on spawn transition (separate system from the bosses above)
+      if (merchantWasSpawned === false && status.spawned === true) {
+        if (merchantSoundToggle.checked) playMerchantSound();
+        if (Notification.permission === "granted" && merchantNotifEnabled) {
+          new Notification("Traveling Merchant Spawned!", {
+            body: "The Traveling Merchant has appeared on a random island.",
+            icon: "favicon.ico"
+          });
+        }
+      }
+      merchantWasSpawned = status.spawned;
+    }
+
+    // Builds the "Upcoming Traveling Merchant Spawns" list, shown inside its schedule modal.
+    function buildMerchantScheduleList() {
+      const listEl = document.getElementById("merchantScheduleList");
+      listEl.innerHTML = "";
+
+      if (!merchantRef) {
+        listEl.innerHTML = "<li>Set your server age above to see upcoming spawns.</li>";
+        return;
+      }
+
+      const ageSec = getCurrentMerchantAgeSec();
+      const status = getMerchantStatus(ageSec);
+      const count = Math.max(1, Math.min(200, parseInt(merchantCountInput.value, 10) || 10));
+      const startK = status.spawned ? status.k + 1 : status.k;
+
+      if (status.spawned) {
+        const li = document.createElement("li");
+        li.className = "current-spawn";
+        const end = merchantSpawnEnd(status.k);
+        li.textContent = `Now spawned — despawns at ${formatClock(merchantAgeToRealDate(end))} (in ${formatDuration(status.secondsLeft)})`;
+        listEl.appendChild(li);
+      }
+
+      for (let i = 0; i < count; i++) {
+        const k = startK + i;
+        const start = merchantSpawnStart(k);
+        const end = merchantSpawnEnd(k);
+        const startDate = merchantAgeToRealDate(start);
+        const endDate = merchantAgeToRealDate(end);
+        const inSeconds = start - ageSec;
+        const li = document.createElement("li");
+        li.textContent = `#${i + 1} — Spawns at ${formatClock(startDate)}, despawns at ${formatClock(endDate)} (in ${formatDuration(inSeconds)})`;
+        listEl.appendChild(li);
+      }
+    }
+
+    const merchantNotificationBtn = document.getElementById('merchantNotificationBtn');
+    let merchantNotifEnabled = localStorage.getItem("merchantNotifEnabled") !== "false";
+
+    function updateMerchantNotificationButton() {
+      const permission = Notification.permission;
+      if (permission === "denied") {
+        merchantNotificationBtn.textContent = "Notifications Disabled";
+        merchantNotificationBtn.classList.add("disabled");
+        merchantNotificationBtn.classList.remove("enabled");
+        return;
+      }
+      if (permission === "default") {
+        merchantNotificationBtn.textContent = "Enable Notifications?";
+        merchantNotificationBtn.classList.remove("enabled", "disabled");
+        return;
+      }
+      // permission === "granted": this button toggles whether MERCHANT notifications
+      // specifically are sent (separate from the boss notification system above).
+      if (merchantNotifEnabled) {
+        merchantNotificationBtn.textContent = "Merchant Notifications Enabled";
+        merchantNotificationBtn.classList.add("enabled");
+        merchantNotificationBtn.classList.remove("disabled");
+      } else {
+        merchantNotificationBtn.textContent = "Merchant Notifications Off";
+        merchantNotificationBtn.classList.add("disabled");
+        merchantNotificationBtn.classList.remove("enabled");
+      }
+    }
+
+    merchantNotificationBtn.addEventListener('click', () => {
+      if (Notification.permission === "default") {
+        Notification.requestPermission().then(updateMerchantNotificationButton);
+      } else if (Notification.permission === "granted") {
+        merchantNotifEnabled = !merchantNotifEnabled;
+        localStorage.setItem("merchantNotifEnabled", merchantNotifEnabled ? "true" : "false");
+        updateMerchantNotificationButton();
+      } else {
+        updateMerchantNotificationButton();
+      }
+    });
+
+    document.getElementById("setAgeBtn").addEventListener("click", setMerchantAgeFromInputs);
+    document.getElementById("merchantTestSoundBtn").addEventListener("click", playMerchantSound);
+    merchantCountInput.addEventListener("input", () => {
+      localStorage.setItem("merchantCount", merchantCountInput.value);
+      updateMerchantUI();
+    });
+
+    merchantSoundToggle.addEventListener("change", () => {
+      localStorage.setItem("merchantSoundEnabled", merchantSoundToggle.checked ? "true" : "false");
+    });
+
+    const savedMerchantCount = localStorage.getItem("merchantCount");
+    if (savedMerchantCount !== null) merchantCountInput.value = savedMerchantCount;
+
+    const savedMerchantSound = localStorage.getItem("merchantSoundEnabled");
+    if (savedMerchantSound !== null) merchantSoundToggle.checked = savedMerchantSound === "true";
+
+    loadMerchantRef();
+    updateMerchantNotificationButton();
+    // ---------- End Traveling Merchant ----------
+
     function playSound() {
       const sound = document.getElementById('bossSound');
       const btn = document.getElementById('testSoundBtn');
@@ -440,7 +856,7 @@
 
       if (spawnSchedule[currentHM] && lastCheckedMinute !== currentHM) {
         if (soundToggle.checked) playSound();
-        if (Notification.permission === "granted") {
+        if (Notification.permission === "granted" && bossNotifEnabled) {
   const bossNames = spawnSchedule[currentHM].join(", ");
   new Notification("Boss Spawn!", {
     body: `Bosses: ${bossNames}`,
@@ -476,26 +892,41 @@
     }
 
     const notificationBtn = document.getElementById('notificationBtn');
+    let bossNotifEnabled = localStorage.getItem("bossNotifEnabled") !== "false";
 
     function updateNotificationButton() {
       const permission = Notification.permission;
-      if (permission === "granted") {
-        notificationBtn.textContent = "Notifications Enabled";
-        notificationBtn.classList.add("enabled");
-        notificationBtn.classList.remove("disabled");
-      } else if (permission === "denied") {
+      if (permission === "denied") {
         notificationBtn.textContent = "Notifications Disabled";
         notificationBtn.classList.add("disabled");
         notificationBtn.classList.remove("enabled");
-      } else {
+        return;
+      }
+      if (permission === "default") {
         notificationBtn.textContent = "Enable Notifications?";
         notificationBtn.classList.remove("enabled", "disabled");
+        return;
+      }
+      // permission === "granted": this button now toggles whether BOSS notifications
+      // are actually sent, since the browser won't let a page revoke its own permission.
+      if (bossNotifEnabled) {
+        notificationBtn.textContent = "Notifications Enabled";
+        notificationBtn.classList.add("enabled");
+        notificationBtn.classList.remove("disabled");
+      } else {
+        notificationBtn.textContent = "Notifications Off";
+        notificationBtn.classList.add("disabled");
+        notificationBtn.classList.remove("enabled");
       }
     }
 
     notificationBtn.addEventListener('click', () => {
       if (Notification.permission === "default") {
         Notification.requestPermission().then(updateNotificationButton);
+      } else if (Notification.permission === "granted") {
+        bossNotifEnabled = !bossNotifEnabled;
+        localStorage.setItem("bossNotifEnabled", bossNotifEnabled ? "true" : "false");
+        updateNotificationButton();
       } else {
         updateNotificationButton();
       }
@@ -507,12 +938,12 @@
 
     const savedSound = localStorage.getItem("soundEnabled");
     if (savedSound !== null) {
-      soundToggle.checked = savedSound === "false";
+      soundToggle.checked = savedSound === "true";
     } 
 
     const modal = document.getElementById("scheduleModal");
   const btn = document.getElementById("openScheduleBtn");
-  const span = document.querySelector(".close-button");
+  const span = document.querySelector("#scheduleModal .close-button");
   const scheduleList = document.getElementById("scheduleList");
 
   btn.onclick = function () {
@@ -542,15 +973,36 @@ for (let [time, bosses] of entries) {
     modal.style.display = "none";
   }
 
+  const merchantModal = document.getElementById("merchantScheduleModal");
+  const merchantOpenBtn = document.getElementById("openMerchantScheduleBtn");
+  const merchantCloseSpan = document.querySelector("#merchantScheduleModal .close-button");
+
+  merchantOpenBtn.onclick = function () {
+    buildMerchantScheduleList();
+    merchantModal.style.display = "block";
+  };
+
+  merchantCloseSpan.onclick = function () {
+    merchantModal.style.display = "none";
+  };
+
   window.onclick = function (event) {
     if (event.target == modal) {
       modal.style.display = "none";
     }
+    if (event.target == merchantModal) {
+      merchantModal.style.display = "none";
+    }
   }
 
+    function tick() {
+      updateTimer();
+      updateMerchantUI();
+    }
+
     updateNotificationButton();
-    updateTimer();
-    setInterval(updateTimer, 1000);
+    tick();
+    setInterval(tick, 1000);
   </script>
 </body>
 </html>
